@@ -1,107 +1,33 @@
 # AGENTS.md
 
-This file provides guidance to AI agents when working with code in this repository.
+## 开发约定与 Gotchas
 
-## 项目概述
-
-这是一个 pi extension package，通过 pnpm workspace monorepo 组织，内含多个 extension，用于精简 TUI、补充状态信息，并提供输入历史、新会话快捷方式、Git 自动信任。
-
-## 项目结构
-
-```
-pi-compact-tui/
-├── packages/
-│   ├── pi-clear-command/index.ts    # /clear 命令，等价于 /new 开启新会话
-│   ├── pi-compact-layout/           # 可配置的 footer 和 editor 边框元素
-│   ├── pi-history/index.ts          # 输入历史，shift+↑/↓ 检索，跨会话持久化
-│   ├── pi-provider-stats            # 各 provider 的订阅额度与账户余额
-│   └── pi-trust-git/index.ts        # 按 origin 远程的域名/用户名规则自动信任项目
-├── package.json                     # pi package 清单 + workspace 配置
-├── pnpm-workspace.yaml
-├── README.md                        # 英文说明（含安装/配置）
-└── README.zh.md                     # 中文说明
-```
-
-### 关键技术栈
-
-- **语言**: TypeScript（通过 jiti 运行时加载，无需编译）
-- **包管理**: pnpm workspace
-- **运行时依赖**（会打包）:
-  - `zod` — 配置校验（如 pi-trust-git 的 trust.json）
-  - `write-file-atomic` — 原子写文件（如 pi-history）
-- **peer dependencies**（运行时由 pi 提供，不要打包）:
-  - `@earendil-works/pi-coding-agent` — ExtensionAPI, ExtensionContext, CustomEditor, getAgentDir, readStoredCredential 等
-  - `@earendil-works/pi-ai` — StringEnum 等 AI 工具
-  - `@earendil-works/pi-tui` — Loader, truncateToWidth, visibleWidth 等 TUI 工具
-- **dev dependencies**（仅用于类型检查）: 上面对应的 `@earendil-works/pi-*` + `typescript` + `@types/*`
-
-## 配置文件约定
-
-用户态配置统一位于 `~/.pi/agent/extensions/` 目录下
-
-## 如何新增 Extension
-
-### 1. 创建 extension 文件
-
-在 `packages/` 下新建目录和 `index.ts`：
-
-```
-packages/pi-my-extension/index.ts
-```
-
-### 2. Extension 基本骨架
-
-```typescript
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-
-export default function (pi: ExtensionAPI) {
-  // 事件订阅、命令注册、工具注册等
-}
-```
-
-### 3. 注册到 package.json
-
-在 `package.json` 的 `pi.extensions` 数组中追加路径（数组保持字母序）：
-
-```json
-{
-  "pi": {
-    "extensions": [
-      "./packages/pi-clear-command/index.ts",
-      // ...
-      "./packages/pi-my-extension/index.ts"
-    ]
-  }
-}
-```
-
-### 4. 类型检查
-
-```bash
-pnpm typecheck
-```
+- **单包结构**：非 pnpm workspace monorepo，不要在 `packages/*` 下创建独立 `package.json`；TypeScript 由 pi 通过 jiti 直接加载，无需构建产物。
+- **扩展注册**：新增扩展按字母序注册到 `package.json` 的 `pi.extensions`；`packages/pi-common/` 为内部共享模块，不注册为扩展。
+- **复用公共模块**：配置读写、滚动日志、模型解析与通用 TUI 组件优先复用 `packages/pi-common/index.ts`，避免在各扩展内重复实现。
+- **`StringEnum` 来源**：定义工具参数时必须从 `packages/pi-common` 导入 `StringEnum`（搭配 `typebox`），不要从 `@earendil-works/pi-ai` 导入，否则 `typebox` 在 `tsc` 下类型推断会失败。
+- **依赖归类**：pi 宿主提供的包（`@earendil-works/pi-*`、`typebox`）只放 `peerDependencies` 和 `devDependencies`，不要放 `dependencies`。
 
 ## README 规范
 
-README（`README.md` / `README.zh.md`）面向插件使用者，不是开发者：
+`README.md` 与 `README.zh.md` 同步维护，面向插件使用者而非开发者：
 
-- 站在用户视角：介绍能力、如何快速上手、需要哪些配置。
-- 不要堆砌技术细节（内部实现、类型系统、依赖关系、代码结构等属于 AGENTS.md，不进 README）。
-- 每个 extension 只需回答两个问题：**它做什么**、**用户需要配置什么**（配置文件路径、示例、字段）。
-- 安装与启用步骤保持最短路径，避免与官方文档重复。
+- 每个扩展只说明：**做什么**、**如何配置**（路径、示例、字段）。
+- 内部实现、类型系统、依赖关系与代码结构不写入 README。
+- 安装与启用保持最短路径，不重复 pi 官方文档。
 
 ## 参考文档
 
-优先阅读以下 pi-coding-agent 文档；它们与本仓库的 extension 开发直接相关：
+优先查阅已安装的 `pi-coding-agent` 文档（位于 `node_modules`）：
 
-- `node_modules/@earendil-works/pi-coding-agent/docs/extensions.md` — Extension API、事件生命周期、命令、工具、状态管理与自定义 UI 的主参考。
-- `node_modules/@earendil-works/pi-coding-agent/docs/tui.md` — `@earendil-works/pi-tui` 组件、自定义编辑器和 footer 的实现模式。
-- `node_modules/@earendil-works/pi-coding-agent/docs/session-format.md` — session 条目格式与 `SessionManager`；修改历史、recap 或 subagent 的持久化逻辑时阅读。
-- `node_modules/@earendil-works/pi-coding-agent/docs/packages.md` — pi package 的扩展入口和运行时依赖约定。
+- `node_modules/@earendil-works/pi-coding-agent/docs/extensions.md` — Extension API、生命周期、命令、工具与自定义 UI。
+- `node_modules/@earendil-works/pi-coding-agent/docs/tui.md` — `@earendil-works/pi-tui` 组件、自定义编辑器与 footer。
+- `node_modules/@earendil-works/pi-coding-agent/docs/session-format.md` — session 格式与 `SessionManager`。
+- `node_modules/@earendil-works/pi-coding-agent/docs/packages.md` — pi package 扩展入口与依赖约定。
 
-需要核对实现或未公开的行为时，查看已安装版本的运行时代码与类型声明：
+核对未公开行为或具体类型时，直接查看运行时声明与实现：
 
-- `node_modules/@earendil-works/pi-coding-agent/dist/index.d.ts` — 公开导出的类型与函数。
-- `node_modules/@earendil-works/pi-coding-agent/dist/core/extensions/{types,loader,runner}.{d.ts,js}` — 扩展类型、加载和事件执行流程。
-- `node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.{d.ts,js}` — 交互 TUI 模式的集成行为。
-- `node_modules/@earendil-works/pi-coding-agent/dist/core/session-manager.{d.ts,js}` — 会话状态与分支恢复实现。
+- `node_modules/@earendil-works/pi-coding-agent/dist/index.d.ts`
+- `node_modules/@earendil-works/pi-coding-agent/dist/core/extensions/{types,loader,runner}.{d.ts,js}`
+- `node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.{d.ts,js}`
+- `node_modules/@earendil-works/pi-coding-agent/dist/core/session-manager.{d.ts,js}`
