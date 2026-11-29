@@ -17,6 +17,9 @@ class SubagentPanel implements Component {
     private readonly theme: Theme,
     manager: SubagentManager,
   ) {
+    for (const snapshot of manager.listSnapshots()) {
+      this.snapshots.set(snapshot.id, snapshot);
+    }
     this.unsubscribe = manager.subscribe((event) => {
       if (event.type === "upsert") {
         this.snapshots.set(event.snapshot.id, event.snapshot);

@@ -50,6 +50,10 @@ export default function (pi: ExtensionAPI) {
   const profileTrust = new ProfileTrust();
 
   const getService = () => service;
+  const mountWidget = (ctx: ExtensionContext, targetService: SubagentService): void => {
+    if (service !== targetService || targetService.isShuttingDown()) return;
+    ctx.ui.setWidget(WIDGET_KEY, createSubagentWidget(targetService.manager), { placement: "aboveEditor" });
+  };
   registerModelsTool(pi);
   registerControlTools(pi, getService);
   registerAgentTool(pi, getService);
@@ -68,8 +72,14 @@ export default function (pi: ExtensionAPI) {
         ctx.ui.notify("Subagent manager is not initialized", "warning");
         return;
       }
+      const currentService = service;
       const childSessionId = args.trim() || undefined;
-      await openSubagentsInspector(ctx, service, childSessionId);
+      ctx.ui.setWidget(WIDGET_KEY, undefined);
+      try {
+        await openSubagentsInspector(ctx, currentService, childSessionId);
+      } finally {
+        mountWidget(ctx, currentService);
+      }
     },
   });
 
@@ -135,7 +145,7 @@ export default function (pi: ExtensionAPI) {
         event.triggerTurn && ctx.isIdle() ? { triggerTurn: true } : { triggerTurn: false },
       );
     });
-    ctx.ui.setWidget(WIDGET_KEY, createSubagentWidget(manager), { placement: "aboveEditor" });
+    mountWidget(ctx, currentService);
   });
 
   pi.on("before_agent_start", (event) => {
