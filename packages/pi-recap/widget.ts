@@ -22,8 +22,8 @@ export function setRecapLoadingWidget(ctx: ExtensionContext): void {
     return {
       render: (width: number) => {
         const lines = loader.render(width);
-        if (lines[0] === "") lines.shift();
-        return [truncateToWidth(lines[0] ?? "", width), ""];
+        const line = lines[0] === "" ? lines[1] : lines[0];
+        return [truncateToWidth(line ?? "", width), ""];
       },
       invalidate: () => loader.invalidate(),
       dispose: () => loader.stop(),

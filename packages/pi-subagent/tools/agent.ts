@@ -1,8 +1,8 @@
-import { StringEnum, Type } from "@earendil-works/pi-ai";
 import type { AgentToolResult, ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Container } from "@earendil-works/pi-tui";
+import { Type } from "typebox";
 
-import { createUsageTotals, THINKING_LEVELS } from "../../pi-common";
+import { createUsageTotals, StringEnum, THINKING_LEVELS } from "../../pi-common";
 import { extractTextContent } from "../format";
 import type { SubagentService } from "../runtime/service";
 import { ISOLATION_MODES, type AgentToolDetails } from "../types";
@@ -172,6 +172,7 @@ export function registerAgentTool(pi: ExtensionAPI, getService: () => SubagentSe
         expanded,
         context.isError,
         theme,
+        context.keyHint,
       );
     },
   });

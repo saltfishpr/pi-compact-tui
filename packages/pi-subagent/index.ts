@@ -58,11 +58,11 @@ export default function (pi: ExtensionAPI) {
   registerControlTools(pi, getService);
   registerAgentTool(pi, getService);
 
-  pi.registerMessageRenderer<AgentToolDetails>(NOTIFICATION_CUSTOM_TYPE, (message, { expanded }, theme) => {
+  pi.registerMessageRenderer<AgentToolDetails>(NOTIFICATION_CUSTOM_TYPE, (message, { expanded, keyHint }, theme) => {
     const rawOutput = extractTextContent(message.content);
     const details = message.details;
     const isError = details?.stopReason === "error" || details?.stopReason === "timeout";
-    return renderAgentCard(rawOutput, details, expanded, isError, theme);
+    return renderAgentCard(rawOutput, details, expanded, isError, theme, keyHint);
   });
 
   pi.registerCommand("subagents", {

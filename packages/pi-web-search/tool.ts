@@ -1,13 +1,12 @@
-import { StringEnum, Type } from "@earendil-works/pi-ai";
 import {
   DEFAULT_MAX_BYTES,
   DEFAULT_MAX_LINES,
-  keyHint,
   type ExtensionAPI,
   type Theme,
 } from "@earendil-works/pi-coding-agent";
 import { Container, hyperlink, Spacer, stripTerminalSequences, Text, TruncatedText } from "@earendil-works/pi-tui";
-import { truncateHead } from "../pi-common";
+import { Type } from "typebox";
+import { StringEnum, truncateHead } from "../pi-common";
 import type { WebSearchConfig } from "./config";
 import type { SearchProvider, SearchProviderId, SearchResult } from "./types";
 
@@ -133,7 +132,7 @@ export function registerWebSearchTool(
 
       const remaining = details.results.length - visibleResults.length;
       if (remaining > 0) {
-        const hint = keyHint("app.tools.expand", "to expand");
+        const hint = context.keyHint("app.tools.expand", "to expand");
         content.addChild(new Text(`${theme.fg("dim", `… ${remaining} more (`)}${hint}${theme.fg("dim", ")")}`, 0, 0));
       }
 

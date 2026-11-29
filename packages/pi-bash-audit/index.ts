@@ -212,19 +212,22 @@ function confirmWithScrollableMessage(ctx: ExtensionContext, reason: string, mes
   const content = `${reason}\n\n${message}`;
   if (ctx.mode !== "tui") return ctx.ui.confirm(title, content);
 
-  return ctx.ui.custom<boolean>((tui, theme, keybindings, done) => {
-    return new ScrollableSelectorComponent(
-      title,
-      content,
-      ["Yes", "No"],
-      (selected) => done(selected === "Yes"),
-      () => done(false),
-      {
-        maxMessageHeight: Math.max(10, Math.floor(tui.terminal.rows / 2)),
-        maxVisibleOptions: 2,
-        theme,
-        keybindings,
-      },
-    );
-  });
+  return ctx.ui.custom<boolean>(
+    (tui, theme, keybindings, done) => {
+      return new ScrollableSelectorComponent(
+        title,
+        content,
+        ["Yes", "No"],
+        (selected) => done(selected === "Yes"),
+        () => done(false),
+        {
+          maxMessageHeight: Math.max(10, Math.floor(tui.terminal.rows / 2)),
+          maxVisibleOptions: 2,
+          theme,
+          keybindings,
+        },
+      );
+    },
+    { blocked: { kind: "permission", message: title } },
+  );
 }

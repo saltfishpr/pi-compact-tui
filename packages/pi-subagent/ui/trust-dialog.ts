@@ -98,7 +98,7 @@ export async function openProfileTrustDialog(
         }
       },
     };
-  });
+  }, { blocked: { kind: "permission", message: "Subagent Profile Trust" } });
 
   if (!selection) return;
 

@@ -1,5 +1,5 @@
-import { Type } from "@earendil-works/pi-ai";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { Type } from "typebox";
 
 import { extractTextContent, formatDuration, formatToolCallSummary, formatUsage } from "../format";
 import type { SubagentService } from "../runtime/service";

@@ -1,4 +1,4 @@
-import { getMarkdownTheme, keyHint, type Theme } from "@earendil-works/pi-coding-agent";
+import { getMarkdownTheme, type KeybindingHints, type Theme } from "@earendil-works/pi-coding-agent";
 import { Box, Container, Markdown, Spacer, Text } from "@earendil-works/pi-tui";
 
 import { formatDuration, formatUsage, shortenSessionId } from "../format";
@@ -13,6 +13,7 @@ export function renderAgentCard(
   expanded: boolean,
   isErrorFlag: boolean,
   theme: Theme,
+  formatKeyHint: KeybindingHints["keyHint"],
 ): Box {
   const isError =
     isErrorFlag ||
@@ -92,7 +93,7 @@ export function renderAgentCard(
     content.addChild(new Text(theme.fg("toolOutput", outputLines.slice(0, COLLAPSED_LINE_COUNT).join("\n")), 0, 0));
     if (outputLines.length > COLLAPSED_LINE_COUNT) {
       // 把 `)` 写到外侧 theme.fg("muted", "...)") 有 bug 导致最后一个符号是正常颜色，因此把 `)` 写到 keyHint description 里
-      content.addChild(new Text(theme.fg("muted", `(${keyHint("app.tools.expand", "to expand)")}`), 0, 0));
+      content.addChild(new Text(theme.fg("muted", `(${formatKeyHint("app.tools.expand", "to expand)")}`), 0, 0));
     }
   }
 
